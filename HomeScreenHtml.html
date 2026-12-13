@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Guildline</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #111318;
+            --panel: #191c23;
+            --panel-raised: #20242d;
+            --line: #2b303b;
+            --text: #f2f3f5;
+            --muted: #9299a8;
+            --accent: #a78bfa;
+            --danger: #f06472;
+            --home-background: #f5dd62;
+            --default-server-background: #f28c28;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input { font: inherit; }
+
+        .app {
+            display: grid;
+            grid-template-columns: 90px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .app.home-theme {
+            background: var(--home-background);
+            color: #302918;
+        }
+
+        .app.server-theme {
+            background: var(--active-server-background, var(--default-server-background));
+            color: #2e1d10;
+        }
+
+        .server-rail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 12px;
+            background: #15171d;
+            border-right: 1px solid var(--line);
+        }
+
+        .brand-mark, .server-button, .add-server {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            flex: 0 0 auto;
+            border: 0;
+            color: var(--text);
+            cursor: pointer;
+            transition: border-radius .18s ease, transform .18s ease, background .18s ease;
+        }
+
+        .brand-mark {
+            margin-bottom: 5px;
+            border-radius: 17px;
+            background: linear-gradient(145deg, #c4b5fd, #7c5ce7);
+            color: #171322;
+            font-size: 23px;
+            font-weight: 850;
+            box-shadow: 0 8px 24px #8b6af133;
+        }
+
+        .rail-divider {
+            width: 34px;
+            height: 1px;
+            margin: 0 0 1px;
+            background: #353945;
+        }
+
+        .server-button {
+            position: relative;
+            border-radius: 18px;
+            background: #282c36;
+            font-size: 19px;
+            font-weight: 750;
+        }
+
+        .server-button:hover, .server-button:focus-visible {
+            border-radius: 15px;
+            background: #383d4b;
+            outline: none;
+        }
+
+        .server-button.active {
+            border-radius: 15px;
+            background: #3a3154;
+            box-shadow: inset 3px 0 var(--accent);
+        }
+
+        .server-button.active::before {
+            position: absolute;
+            left: -13px;
+            width: 4px;
+            height: 24px;
+            border-radius: 0 4px 4px 0;
+            background: var(--accent);
+            content: "";
+        }
+
+        .server-button[data-server="ember"] { color: #ffb49a; }
+        .server-button[data-server="orbit"] { color: #92d8fa; }
+        .server-button[data-server="moss"] { color: #a6e3aa; }
+        .server-button[data-server="studio"] { color: #f3c878; }
+
+        .notification {
+            position: absolute;
+            right: -8px;
+            bottom: -5px;
+            min-width: 24px;
+            height: 21px;
+            padding: 0 5px;
+            border: 2px solid #15171d;
+            border-radius: 8px;
+            background: var(--danger);
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 17px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .notification.over-limit {
+            min-width: 29px;
+            letter-spacing: 1px;
+        }
+
+        .add-server {
+            border: 1px dashed #555b69;
+            border-radius: 18px;
+            background: transparent;
+            color: #a8e1b5;
+            font-size: 25px;
+        }
+
+        .add-server:hover { border-radius: 15px; background: #252b2b; }
+
+        main {
+            width: min(100%, 1120px);
+            margin: 0 auto;
+            padding: 46px clamp(22px, 6vw, 76px) 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 42px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(29px, 4vw, 40px);
+            letter-spacing: -.045em;
+        }
+
+        .heading-group {
+            display: flex;
+            align-items: end;
+            gap: 16px;
+        }
+
+        .edit-profile-button, .dialog-button {
+            padding: 9px 13px;
+            border: 1px solid #49415f;
+            border-radius: 10px;
+            background: #282332;
+            color: #d7caff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: background .15s ease, border-color .15s ease;
+        }
+
+        .edit-profile-button:hover, .dialog-button:hover {
+            border-color: #7967aa;
+            background: #342d45;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 8px 12px 8px 8px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 12px;
+            background: #3b3155;
+            color: #d3c4ff;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .profile-name { font-size: 13px; font-weight: 700; }
+        .profile-status { margin-top: 2px; color: var(--muted); font-size: 11px; }
+        .sign-out-button {
+            padding: 7px 9px;
+            border: 1px solid #414653;
+            border-radius: 8px;
+            background: transparent;
+            color: #c6cad4;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .sign-out-button:hover { border-color: #7967aa; color: white; }
+        .profile-bio {
+            max-width: 180px;
+            margin-top: 4px;
+            overflow: hidden;
+            color: #c1b6dc;
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-dialog {
+            width: min(420px, calc(100vw - 32px));
+            padding: 25px;
+            border: 1px solid #393344;
+            border-radius: 18px;
+            background: #1b1d25;
+            color: var(--text);
+            box-shadow: 0 24px 80px #0009;
+        }
+
+        .profile-dialog::backdrop { background: #08090dcc; }
+        .profile-dialog h2 { margin: 0 0 6px; font-size: 20px; }
+        .dialog-description { margin: 0 0 22px; color: var(--muted); font-size: 12px; }
+        .profile-form { display: grid; gap: 15px; }
+        .profile-form label { display: grid; gap: 7px; color: #d5d7df; font-size: 12px; font-weight: 650; }
+        .profile-form input, .profile-form textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #383d49;
+            border-radius: 10px;
+            outline: none;
+            background: #13151b;
+            color: var(--text);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .profile-form input:focus, .profile-form textarea:focus { border-color: #8873c5; }
+        .profile-form textarea { min-height: 92px; resize: vertical; }
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 5px; }
+        .dialog-button.secondary { border-color: var(--line); background: transparent; color: #c1c5cf; }
+        .dialog-button.primary { border-color: #8d75d2; background: #785fc1; color: white; }
+        .dialog-button.primary:hover { background: #876dd0; }
+
+        .welcome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 24px 27px;
+            overflow: hidden;
+            border: 1px solid #3b3450;
+            border-radius: 20px;
+            background:
+                radial-gradient(ellipse at 92% 10%, #7156a333, transparent 37%),
+                linear-gradient(110deg, #252131, #1d2028 75%);
+            color: var(--text);
+        }
+
+        .welcome h2 { margin: 0 0 7px; font-size: 20px; letter-spacing: -.02em; }
+        .welcome p { margin: 0; color: #aeb1bd; font-size: 13px; line-height: 1.6; }
+        .welcome-icon { color: #c3adff; font-size: 38px; opacity: .9; }
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 0 16px;
+        }
+
+        .section-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+        .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+        .home-theme .eyebrow { color: #7052b3; }
+        .home-theme .section-heading p { color: #625d4f; }
+
+        .search {
+            width: min(240px, 40vw);
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            outline: none;
+            background: var(--panel);
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .search:focus { border-color: #7864b8; }
+        .search::placeholder { color: #777e8d; }
+
+        .message-list { display: grid; gap: 10px; }
+
+        .message-card {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 15px;
+            padding: 17px 18px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: var(--panel);
+            color: var(--text);
+            transition: background .15s ease, border-color .15s ease, transform .15s ease;
+        }
+
+        .message-card:hover {
+            transform: translateY(-1px);
+            border-color: #414654;
+            background: #1d2028;
+        }
+
+        .message-server-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: #342d45;
+            color: #d0bcff;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .message-card[data-server="ember"] .message-server-icon { background: #402d2a; color: #ffb49a; }
+        .message-card[data-server="orbit"] .message-server-icon { background: #243746; color: #92d8fa; }
+        .message-card[data-server="moss"] .message-server-icon { background: #28392d; color: #a6e3aa; }
+        .message-card[data-server="studio"] .message-server-icon { background: #403828; color: #f3c878; }
+
+        .message-content { min-width: 0; }
+        .message-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin-bottom: 5px; }
+        .server-name { font-size: 13px; font-weight: 750; }
+        .channel-name, .message-time { color: var(--muted); font-size: 11px; }
+        .message-text {
+            overflow: hidden;
+            color: #b6bbc6;
+            font-size: 12px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .message-author { color: #e0d7ff; font-weight: 650; }
+        .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+        .empty-state { padding: 28px; color: var(--muted); text-align: center; }
+
+        .home-view[hidden], .server-view[hidden] { display: none; }
+
+        .server-view-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 0 0 30px;
+            padding: 20px 24px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: linear-gradient(110deg, #20232c, #191b22);
+            color: var(--text);
+        }
+
+        .server-view-icon {
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: #342d45;
+            color: #d0bcff;
+            font-size: 24px;
+            font-weight: 850;
+        }
+
+        .server-view[data-server="ember"] .server-view-icon { background: #402d2a; color: #ffb49a; }
+        .server-view[data-server="orbit"] .server-view-icon { background: #243746; color: #92d8fa; }
+        .server-view[data-server="moss"] .server-view-icon { background: #28392d; color: #a6e3aa; }
+        .server-view[data-server="studio"] .server-view-icon { background: #403828; color: #f3c878; }
+
+        .server-title-block { text-align: right; }
+        .server-title-block .eyebrow { margin-bottom: 5px; }
+        .server-title-block h1 { font-size: clamp(24px, 3.5vw, 34px); }
+        .server-tagline { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+        .server-permission-hint { margin: -16px 2px 15px; color: var(--muted); font-size: 11px; }
+        .server-theme .server-permission-hint { color: #543a27; }
+        .server-owner-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+        .server-layout {
+            display: grid;
+            grid-template-columns: minmax(210px, .8fr) minmax(0, 1.5fr);
+            gap: 18px;
+        }
+
+        .channel-directory, .channel-workspace {
+            min-width: 0;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        .channel-directory { padding: 17px 12px; }
+        .channel-category + .channel-category { margin-top: 21px; }
+        .channel-category h2 {
+            margin: 0 8px 8px;
+            color: #9299a8;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .13em;
+        }
+
+        .channel-button {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: #b7bdc9;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .channel-button:hover { background: #242832; color: var(--text); }
+        .channel-button.active { background: #302b3e; color: #e0d7ff; }
+        .channel-symbol { color: #7f8796; font-size: 16px; }
+        .channel-button.active .channel-symbol { color: #c3adff; }
+
+        .channel-workspace {
+            display: flex;
+            min-height: 520px;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        .channel-intro {
+            flex: 0 0 auto;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .channel-hash {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            margin-bottom: 17px;
+            border-radius: 14px;
+            background: #282c36;
+            color: #c5cad5;
+            font-size: 23px;
+        }
+
+        .channel-intro h2 { margin: 0 0 8px; font-size: 22px; }
+        .channel-intro p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+        .chat-message-list {
+            display: flex;
+            min-height: 220px;
+            flex: 1;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+            padding: 18px 2px;
+        }
+
+        .chat-empty {
+            margin: auto;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .chat-message {
+            display: grid;
+            max-width: 100%;
+            grid-template-columns: 34px minmax(0, 1fr);
+            align-items: start;
+            gap: 10px;
+        }
+
+        .chat-message-avatar {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border: 1px solid #554879;
+            border-radius: 12px;
+            background: #3b3155;
+            color: #d3c4ff;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .chat-message-avatar.bot-avatar {
+            border-color: #3c6257;
+            background: #29483d;
+            color: #b6efd0;
+        }
+
+        .chat-message.continuation { margin-top: -14px; }
+        .chat-message.continuation .chat-message-avatar { visibility: hidden; }
+        .chat-message.continuation .chat-message-meta { display: none; }
+        .chat-message-body { min-width: 0; }
+        .chat-message-meta { display: flex; align-items: baseline; gap: 9px; margin-bottom: 4px; }
+        .chat-message-author { color: #e0d7ff; font-size: 12px; font-weight: 700; }
+        .chat-message-time { color: var(--muted); font-size: 10px; }
+        .chat-message-content { margin: 0; color: #d3d6de; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+        .message-status { min-height: 15px; margin: 0; color: #b7a5ed; font-size: 11px; }
+
+        .message-composer { display: flex; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+        .message-composer input[type="text"] {
+            min-width: 0;
+            flex: 1;
+            padding: 12px 13px;
+            border: 1px solid #383d49;
+            border-radius: 11px;
+            outline: none;
+            background: #13151b;
+            color: var(--text);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .message-composer input[type="text"]:focus { border-color: #8873c5; }
+        .message-composer input[type="text"]::placeholder { color: #777e8d; }
+        .message-color-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0 8px;
+            border: 1px solid #383d49;
+            border-radius: 11px;
+            background: #13151b;
+            color: #c9c4d6;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .message-color-control input {
+            width: 23px;
+            height: 25px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .message-color-control input::-webkit-color-swatch-wrapper { padding: 0; }
+        .message-color-control input::-webkit-color-swatch { border: 1px solid #b8b2c7; border-radius: 5px; }
+        .message-color-control input::-moz-color-swatch { border: 1px solid #b8b2c7; border-radius: 5px; }
+        .message-composer button {
+            padding: 0 16px;
+            border: 0;
+            border-radius: 11px;
+            background: #785fc1;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .message-composer button:hover { background: #876dd0; }
+
+        .manage-roles-button, .manage-bots-button, .server-appearance-button {
+            padding: 8px 11px;
+            border: 1px solid #49415f;
+            border-radius: 9px;
+            background: #282332;
+            color: #d7caff;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .manage-roles-button:hover, .manage-bots-button:hover, .server-appearance-button:hover {
+            border-color: #7967aa;
+            background: #342d45;
+        }
+
+        .management-dialog {
+            width: min(520px, calc(100vw - 32px));
+            max-height: min(80vh, 680px);
+            padding: 24px;
+            overflow-y: auto;
+            border: 1px solid #393344;
+            border-radius: 18px;
+            background: #1b1d25;
+            color: var(--text);
+            box-shadow: 0 24px 80px #0009;
+        }
+
+        .management-dialog::backdrop { background: #08090dcc; }
+        .management-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .management-heading h2 { margin: 0 0 5px; font-size: 20px; }
+        .management-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+        .dialog-close {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: transparent;
+            color: #c1c5cf;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .role-create-form { display: flex; gap: 9px; margin: 22px 0 18px; }
+        .role-create-form input, .permission-control select {
+            min-width: 0;
+            flex: 1;
+            padding: 10px 11px;
+            border: 1px solid #383d49;
+            border-radius: 9px;
+            outline: none;
+            background: #13151b;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .role-create-form input:focus, .permission-control select:focus { border-color: #8873c5; }
+        .role-create-form button, .permission-save {
+            padding: 9px 12px;
+            border: 1px solid #8d75d2;
+            border-radius: 9px;
+            background: #785fc1;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .role-create-form button:hover, .permission-save:hover { background: #876dd0; }
+        .role-list { display: grid; gap: 10px; }
+        .role-empty { padding: 18px 12px; border: 1px dashed #383d49; border-radius: 12px; color: var(--muted); font-size: 12px; text-align: center; }
+        .role-card { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #20232b; }
+        .role-card h3 { margin: 0 0 4px; font-size: 14px; }
+        .role-assignment-summary { margin: 0 0 12px; color: var(--muted); font-size: 11px; }
+        .member-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        .member-option { display: flex; align-items: center; gap: 7px; color: #c8cbd3; font-size: 11px; }
+        .member-option input, .permission-check input { accent-color: #9c83e7; }
+        .management-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+        .bot-settings-form { display: grid; gap: 14px; margin-top: 21px; }
+        .bot-enabled { display: flex; align-items: center; gap: 9px; color: #d5d7df; font-size: 12px; font-weight: 700; }
+        .bot-enabled input { accent-color: #9c83e7; }
+        .bot-field { display: grid; gap: 7px; color: #d5d7df; font-size: 11px; font-weight: 650; }
+        .bot-field select, .bot-field input, .bot-field textarea, .join-simulator-form input {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid #383d49;
+            border-radius: 9px;
+            outline: none;
+            background: #13151b;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .bot-field select:focus, .bot-field input:focus, .bot-field textarea:focus, .join-simulator-form input:focus { border-color: #8873c5; }
+        .bot-field textarea { min-height: 82px; resize: vertical; }
+        .moderation-settings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+        .moderation-settings h3 { margin: 0 0 5px; font-size: 15px; }
+        .moderation-description { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .nora-settings-form { display: grid; gap: 13px; margin-top: 14px; }
+        .nora-settings-form textarea { min-height: 76px; }
+        .nora-settings-form .bot-settings-submit { margin-top: 2px; }
+        .bot-template-hint, .join-simulator-description { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .bot-settings-submit {
+            justify-self: end;
+            padding: 9px 13px;
+            border: 1px solid #8d75d2;
+            border-radius: 9px;
+            background: #785fc1;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .bot-settings-submit:hover { background: #876dd0; }
+        .join-simulator { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+        .join-simulator h3 { margin: 0 0 6px; font-size: 14px; }
+        .join-simulator-form { display: flex; gap: 8px; margin-top: 12px; }
+        .join-simulator-form input { min-width: 0; flex: 1; }
+        .join-simulator-form button {
+            padding: 8px 11px;
+            border: 1px solid #49415f;
+            border-radius: 9px;
+            background: #282332;
+            color: #d7caff;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .join-simulator-form button:hover { border-color: #7967aa; background: #342d45; }
+        .bot-status { min-height: 16px; margin: 10px 0 0; color: #b7a5ed; font-size: 11px; }
+
+        .channel-permissions-popover {
+            position: fixed;
+            z-index: 20;
+            width: min(300px, calc(100vw - 20px));
+            padding: 16px;
+            border: 1px solid #464052;
+            border-radius: 14px;
+            background: #1b1d25;
+            box-shadow: 0 18px 50px #0009;
+        }
+
+        .channel-permissions-popover[hidden] { display: none; }
+        .permission-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .permission-heading h2 { margin: 0 0 4px; font-size: 14px; }
+        .permission-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+        .permission-control { display: grid; gap: 7px; margin-bottom: 13px; color: #d5d7df; font-size: 11px; font-weight: 650; }
+        .permission-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; color: #c8cbd3; font-size: 12px; }
+        .permission-note { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .permission-save { width: 100%; margin-top: 4px; }
+        .permission-save:disabled, .role-create-form button:disabled { cursor: not-allowed; opacity: .5; }
+
+        @media (max-width: 620px) {
+            .app { grid-template-columns: 68px minmax(0, 1fr); }
+            .server-rail { gap: 12px; padding: 18px 8px; }
+            .brand-mark, .server-button, .add-server { width: 46px; height: 46px; }
+            .server-button.active::before { left: -9px; }
+            main { padding: 28px 17px 40px; }
+            .topbar { align-items: flex-start; margin-bottom: 28px; }
+            .profile { padding-right: 8px; }
+            .profile-copy { display: none; }
+            .heading-group { align-items: flex-start; flex-direction: column; gap: 10px; }
+            .welcome { padding: 20px; }
+            .message-card { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 11px; padding: 14px 12px; }
+            .message-server-icon { width: 40px; height: 40px; }
+            .message-time { display: none; }
+            .server-view-header { padding: 16px; }
+            .server-layout { grid-template-columns: 1fr; }
+            .channel-directory { padding: 16px 12px; }
+            .channel-workspace { min-height: 460px; padding: 18px; }
+            .chat-message-list { min-height: 160px; }
+            .role-create-form { flex-direction: column; }
+            .member-list { grid-template-columns: 1fr; }
+            .join-simulator-form { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app home-theme" id="app-shell">
+        <aside class="server-rail" aria-label="Your servers">
+            <button class="brand-mark" id="home-button" type="button" aria-label="Guildline home" aria-pressed="true">G</button>
+            <div class="rail-divider" aria-hidden="true"></div>
+            <button class="server-button" type="button" data-server="studio" aria-label="Studio 120 notifications" aria-pressed="false">
+                S<span class="notification over-limit" aria-hidden="true">!!</span>
+            </button>
+            <button class="server-button" type="button" data-server="moss" aria-label="Mosswood, 99 notifications" aria-pressed="false">
+                M<span class="notification" aria-hidden="true">99 !</span>
+            </button>
+            <button class="server-button" type="button" data-server="orbit" aria-label="Orbit Station, 24 notifications" aria-pressed="false">
+                O<span class="notification" aria-hidden="true">24 !</span>
+            </button>
+            <button class="server-button" type="button" data-server="ember" aria-label="Emberfall, 7 notifications" aria-pressed="false">
+                E<span class="notification" aria-hidden="true">7 !</span>
+            </button>
+            <button class="add-server" type="button" aria-label="Add a server">+</button>
+        </aside>
+
+        <main>
+            <section class="home-view" id="home-view">
+            <header class="topbar">
+                <div class="heading-group">
+                    <div>
+                        <p class="eyebrow">Your community hub</p>
+                        <h1>Home</h1>
+                    </div>
+                    <button class="edit-profile-button" id="edit-profile" type="button" aria-haspopup="dialog">Edit profile</button>
+                </div>
+                <div class="profile" id="profile-card" aria-label="Signed in as Alex Morgan">
+                    <div class="avatar" aria-hidden="true">AM</div>
+                    <div class="profile-copy">
+                        <div class="profile-name">Alex Morgan</div>
+                        <div class="profile-status">Online</div>
+                        <div class="profile-bio" id="profile-bio">Here for good games and good company.</div>
+                    </div>
+                    <button class="sign-out-button" id="sign-out" type="button">Sign out</button>
+                </div>
+            </header>
+
+            <section class="welcome" aria-label="Welcome">
+                <div>
+                    <h2>Good to see you, Alex 👋</h2>
+                    <p>Catch up with your communities and see what your friends are talking about.</p>
+                </div>
+                <div class="welcome-icon" aria-hidden="true">✦</div>
+            </section>
+
+            <section aria-labelledby="recent-heading">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="recent-heading">Recent messages</h2>
+                        <p>Latest conversations across your servers</p>
+                    </div>
+                    <input class="search" id="message-search" type="search" placeholder="Search messages..." aria-label="Search recent messages">
+                </div>
+                <div class="message-list" id="message-list">
+                    <article class="message-card" data-server="ember">
+                        <div class="message-server-icon" aria-hidden="true">E</div>
+                        <div class="message-content">
+                            <div class="message-meta"><span class="server-name">Emberfall</span><span class="channel-name"># general</span></div>
+                            <div class="message-text"><span class="message-author">Kai:</span> The new map is ready for everyone to try!</div>
+                        </div>
+                        <time class="message-time" datetime="2026-12-13T11:24:00">8 min ago</time>
+                    </article>
+                    <article class="message-card" data-server="orbit">
+                        <div class="message-server-icon" aria-hidden="true">O</div>
+                        <div class="message-content">
+                            <div class="message-meta"><span class="server-name">Orbit Station</span><span class="channel-name"># screenshots</span></div>
+                            <div class="message-text"><span class="message-author">Mina:</span> Sharing a few shots from last night's session 🚀</div>
+                        </div>
+                        <time class="message-time" datetime="2026-12-13T11:02:00">30 min ago</time>
+                    </article>
+                    <article class="message-card" data-server="moss">
+                        <div class="message-server-icon" aria-hidden="true">M</div>
+                        <div class="message-content">
+                            <div class="message-meta"><span class="server-name">Mosswood</span><span class="channel-name"># garden-chat</span></div>
+                            <div class="message-text"><span class="message-author">Jun:</span> First sprouts are finally coming in 🌱</div>
+                        </div>
+                        <time class="message-time" datetime="2026-12-13T10:38:00">54 min ago</time>
+                    </article>
+                    <article class="message-card" data-server="studio">
+                        <div class="message-server-icon" aria-hidden="true">S</div>
+                        <div class="message-content">
+                            <div class="message-meta"><span class="server-name">Studio</span><span class="channel-name"># feedback</span></div>
+                            <div class="message-text"><span class="message-author">Riley:</span> I added the latest mockups to the project board.</div>
+                        </div>
+                        <time class="message-time" datetime="2026-12-13T09:51:00">1 hr ago</time>
+                    </article>
+                    <div class="empty-state" id="empty-state" hidden>No recent messages match your search.</div>
+                </div>
+            </section>
+            </section>
+
+            <section class="server-view" id="server-view" data-server="ember" hidden aria-labelledby="server-name">
+                <header class="server-view-header">
+                    <div class="server-view-icon" id="server-view-icon" aria-hidden="true">E</div>
+                    <div class="server-title-block">
+                        <p class="eyebrow">Server</p>
+                        <h1 id="server-name">Emberfall</h1>
+                        <p class="server-tagline" id="server-tagline">A cozy corner for adventurers</p>
+                        <div class="server-owner-actions">
+                            <button class="manage-roles-button" id="manage-roles" type="button">Manage roles</button>
+                            <button class="manage-bots-button" id="manage-bots" type="button">Manage bots</button>
+                            <button class="server-appearance-button" id="manage-server-appearance" type="button">Appearance</button>
+                        </div>
+                    </div>
+                </header>
+                <p class="server-permission-hint">Right-click or long-press a channel to set role access.</p>
+                <div class="server-layout">
+                    <nav class="channel-directory" id="channel-categories" aria-label="Server channels"></nav>
+                    <section class="channel-workspace" aria-labelledby="channel-title">
+                        <div class="channel-intro">
+                            <div class="channel-hash" id="channel-symbol" aria-hidden="true">#</div>
+                            <h2 id="channel-title"># general</h2>
+                            <p id="channel-description">Welcome to the server.</p>
+                        </div>
+                        <div class="chat-message-list" id="chat-message-list" role="log" aria-live="polite" aria-relevant="additions">
+                            <p class="chat-empty" id="chat-empty">This is the start of the conversation.</p>
+                        </div>
+                        <p class="message-status" id="message-status" role="status" aria-live="polite"></p>
+                        <form class="message-composer" id="message-composer">
+                            <input id="message-input" name="message" type="text" maxlength="500" placeholder="Message # general" aria-label="Message this channel" autocomplete="off" required>
+                            <label class="message-color-control" title="Choose message text color">
+                                <span aria-hidden="true">A</span>
+                                <input id="message-color" type="color" value="#d3d6de" aria-label="Message text color">
+                            </label>
+                            <button type="submit">Send</button>
+                        </form>
+                    </section>
+                </div>
+            </section>
+        </main>
+        <dialog class="management-dialog" id="roles-dialog" aria-labelledby="roles-title">
+            <div class="management-heading">
+                <div>
+                    <h2 id="roles-title">Manage roles</h2>
+                    <p id="roles-server-name">Create roles and assign server members.</p>
+                </div>
+                <button class="dialog-close" id="close-roles-icon" type="button" aria-label="Close role manager">×</button>
+            </div>
+            <form class="role-create-form" id="role-create-form">
+                <input id="role-name" name="roleName" type="text" maxlength="24" placeholder="New role name" aria-label="New role name" required>
+                <button type="submit">Create role</button>
+            </form>
+            <div class="role-list" id="role-list"></div>
+            <div class="management-actions">
+                <button class="dialog-button secondary" id="close-roles" type="button">Done</button>
+            </div>
+        </dialog>
+        <dialog class="management-dialog" id="appearance-dialog" aria-labelledby="appearance-title">
+            <div class="management-heading">
+                <div>
+                    <h2 id="appearance-title">Server appearance</h2>
+                    <p id="appearance-server-name">Choose a background color for this server.</p>
+                </div>
+                <button class="dialog-close" id="close-appearance-icon" type="button" aria-label="Close server appearance">×</button>
+            </div>
+            <form class="bot-settings-form" id="server-appearance-form">
+                <label class="bot-field" for="server-background-color">Server background color
+                    <input id="server-background-color" type="color" value="#f28c28">
+                </label>
+                <p class="bot-template-hint">The Home screen stays warm yellow. This color only changes the background behind this server.</p>
+                <button class="bot-settings-submit" type="submit">Save appearance</button>
+            </form>
+            <p class="bot-status" id="appearance-status" role="status" aria-live="polite"></p>
+            <div class="management-actions">
+                <button class="dialog-button secondary" id="close-appearance" type="button">Done</button>
+            </div>
+        </dialog>
+        <dialog class="management-dialog" id="bots-dialog" aria-labelledby="bots-title">
+            <div class="management-heading">
+                <div>
+                    <h2 id="bots-title">Bot settings</h2>
+                    <p id="bots-server-name">Configure bots for this server.</p>
+                </div>
+                <button class="dialog-close" id="close-bots-icon" type="button" aria-label="Close bot settings">×</button>
+            </div>
+            <form class="bot-settings-form" id="welcoming-bot-settings">
+                <label class="bot-enabled">
+                    <input id="welcoming-bot-enabled" type="checkbox">
+                    Enable Welcoming_bot
+                </label>
+                <label class="bot-field" for="welcome-channel">Post welcome messages in
+                    <select id="welcome-channel" required></select>
+                </label>
+                <label class="bot-field" for="welcome-extra-text">Additional welcome text
+                    <textarea id="welcome-extra-text" maxlength="240" placeholder="Add a note for new members..."></textarea>
+                </label>
+                <p class="bot-template-hint">The bot starts with “Welcome to {server}, {member}!” and adds your text after it.</p>
+                <button class="bot-settings-submit" type="submit">Save bot settings</button>
+            </form>
+            <section class="join-simulator" aria-labelledby="join-simulator-title">
+                <h3 id="join-simulator-title">Try a new member</h3>
+                <p class="join-simulator-description">Simulate a member joining to see the welcome message in the selected channel.</p>
+                <form class="join-simulator-form" id="join-simulator-form">
+                    <input id="new-member-name" type="text" maxlength="32" placeholder="New member name" aria-label="New member name" required>
+                    <button type="submit">Simulate join</button>
+                </form>
+                <p class="bot-status" id="bot-status" role="status" aria-live="polite"></p>
+            </section>
+            <section class="moderation-settings" aria-labelledby="nora-title">
+                <h3 id="nora-title">nora.bot</h3>
+                <p class="moderation-description">Remove or replace blocked words before a message is posted.</p>
+                <form class="nora-settings-form" id="nora-settings-form">
+                    <label class="bot-enabled">
+                        <input id="nora-enabled" type="checkbox">
+                        Enable nora.bot
+                    </label>
+                    <label class="bot-field" for="nora-banned-words">Blocked words (one per line or comma-separated)
+                        <textarea id="nora-banned-words" maxlength="1000" placeholder="Add words to moderate..."></textarea>
+                    </label>
+                    <label class="bot-field" for="nora-action">When a blocked word is found
+                        <select id="nora-action">
+                            <option value="remove">Remove the word</option>
+                            <option value="replace">Replace it</option>
+                        </select>
+                    </label>
+                    <label class="bot-field" for="nora-replacement">Replacement text
+                        <input id="nora-replacement" type="text" maxlength="32" value="[removed]">
+                    </label>
+                    <button class="bot-settings-submit" type="submit">Save nora.bot settings</button>
+                </form>
+                <p class="bot-status" id="nora-status" role="status" aria-live="polite"></p>
+            </section>
+            <div class="management-actions">
+                <button class="dialog-button secondary" id="close-bots" type="button">Done</button>
+            </div>
+        </dialog>
+        <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
+            <h2 id="profile-dialog-title">Edit your profile</h2>
+            <p class="dialog-description">Choose how you appear to your communities.</p>
+            <form class="profile-form" id="profile-form">
+                <label for="display-name">Display name
+                    <input id="display-name" name="displayName" type="text" maxlength="32" value="Alex Morgan" required>
+                </label>
+                <label for="bio">Bio
+                    <textarea id="bio" name="bio" maxlength="160" placeholder="A little about you...">Here for good games and good company.</textarea>
+                </label>
+                <div class="dialog-actions">
+                    <button class="dialog-button secondary" id="cancel-profile" type="button">Cancel</button>
+                    <button class="dialog-button primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </dialog>
+        <div class="channel-permissions-popover" id="channel-permissions" role="dialog" aria-label="Channel role permissions" hidden>
+            <div class="permission-heading">
+                <div>
+                    <h2>Channel permissions</h2>
+                    <p id="permission-channel-name">Choose role access</p>
+                </div>
+                <button class="dialog-close" id="close-permissions" type="button" aria-label="Close channel permissions">×</button>
+            </div>
+            <label class="permission-control" for="permission-role">Role
+                <select id="permission-role" aria-label="Select a role"></select>
+            </label>
+            <p class="permission-note" id="permission-note">Create a role before setting channel access.</p>
+            <label class="permission-check">
+                <input id="permission-view" type="checkbox" disabled>
+                Can view this channel
+            </label>
+            <label class="permission-check">
+                <input id="permission-message" type="checkbox" disabled>
+                Can send messages
+            </label>
+            <button class="permission-save" id="save-permissions" type="button" disabled>Save permissions</button>
+        </div>
+    </div>
+    <script>
+        const serverButtons = document.querySelectorAll(".server-button");
+        const messageCards = document.querySelectorAll(".message-card");
+        const searchInput = document.getElementById("message-search");
+        const emptyState = document.getElementById("empty-state");
+        const profileDialog = document.getElementById("profile-dialog");
+        const profileForm = document.getElementById("profile-form");
+        const displayNameInput = document.getElementById("display-name");
+        const bioInput = document.getElementById("bio");
+        const homeView = document.getElementById("home-view");
+        const homeButton = document.getElementById("home-button");
+        const appShell = document.getElementById("app-shell");
+        const serverView = document.getElementById("server-view");
+        const serverIcon = document.getElementById("server-view-icon");
+        const serverName = document.getElementById("server-name");
+        const serverTagline = document.getElementById("server-tagline");
+        const channelCategories = document.getElementById("channel-categories");
+        const rolesDialog = document.getElementById("roles-dialog");
+        const roleCreateForm = document.getElementById("role-create-form");
+        const roleNameInput = document.getElementById("role-name");
+        const roleList = document.getElementById("role-list");
+        const botsDialog = document.getElementById("bots-dialog");
+        const welcomeBotSettingsForm = document.getElementById("welcoming-bot-settings");
+        const welcomeBotEnabledInput = document.getElementById("welcoming-bot-enabled");
+        const welcomeChannelSelect = document.getElementById("welcome-channel");
+        const welcomeExtraTextInput = document.getElementById("welcome-extra-text");
+        const newMemberNameInput = document.getElementById("new-member-name");
+        const botStatus = document.getElementById("bot-status");
+        const noraSettingsForm = document.getElementById("nora-settings-form");
+        const noraEnabledInput = document.getElementById("nora-enabled");
+        const noraWordsInput = document.getElementById("nora-banned-words");
+        const noraActionSelect = document.getElementById("nora-action");
+        const noraReplacementInput = document.getElementById("nora-replacement");
+        const noraStatus = document.getElementById("nora-status");
+        const appearanceDialog = document.getElementById("appearance-dialog");
+        const appearanceForm = document.getElementById("server-appearance-form");
+        const appearanceColorInput = document.getElementById("server-background-color");
+        const appearanceStatus = document.getElementById("appearance-status");
+        const permissionsPopover = document.getElementById("channel-permissions");
+        const permissionRoleSelect = document.getElementById("permission-role");
+        const permissionViewInput = document.getElementById("permission-view");
+        const permissionMessageInput = document.getElementById("permission-message");
+        const permissionNote = document.getElementById("permission-note");
+        const chatMessageList = document.getElementById("chat-message-list");
+        const messageComposer = document.getElementById("message-composer");
+        const messageInput = document.getElementById("message-input");
+        const messageColorInput = document.getElementById("message-color");
+        const messageStatus = document.getElementById("message-status");
+
+        const sampleMembers = [
+            { id: "kai", name: "Kai" },
+            { id: "mina", name: "Mina" },
+            { id: "jun", name: "Jun" },
+            { id: "riley", name: "Riley" }
+        ];
+
+        const servers = {
+            ember: {
+                name: "Emberfall",
+                icon: "E",
+                tagline: "A cozy corner for adventurers",
+                members: sampleMembers.map((member) => ({ ...member })),
+                categories: [
+                    { name: "START HERE", channels: [
+                        { name: "welcome", description: "Say hello and get to know the Emberfall community." },
+                        { name: "rules", description: "A few simple guidelines to keep this a welcoming place." }
+                    ] },
+                    { name: "COMMUNITY", channels: [
+                        { name: "general", description: "Chat with everyone about games, life, and whatever is on your mind." },
+                        { name: "screenshots", description: "Share your favorite moments from the latest adventure." },
+                        { name: "events", description: "Find out what the community is playing together." }
+                    ] },
+                    { name: "VOICE CHANNELS", channels: [
+                        { name: "Campfire", type: "voice", description: "Drop in and hang out around the campfire." },
+                        { name: "Quest Party", type: "voice", description: "Gather your party before heading out." }
+                    ] }
+                ]
+            },
+            orbit: {
+                name: "Orbit Station",
+                icon: "O",
+                tagline: "A place for curious minds",
+                members: sampleMembers.map((member) => ({ ...member })),
+                categories: [
+                    { name: "STATION GUIDE", channels: [
+                        { name: "welcome", description: "Welcome aboard Orbit Station." },
+                        { name: "announcements", description: "Important updates from the station crew." }
+                    ] },
+                    { name: "LOUNGE", channels: [
+                        { name: "general", description: "Talk about anything under the stars." },
+                        { name: "screenshots", description: "Post your favorite discoveries and captures." },
+                        { name: "projects", description: "Share what you are building with the community." }
+                    ] },
+                    { name: "VOICE CHANNELS", channels: [
+                        { name: "Control Room", type: "voice", description: "A quiet place to collaborate." },
+                        { name: "Star Deck", type: "voice", description: "Relax and chat with the crew." }
+                    ] }
+                ]
+            },
+            moss: {
+                name: "Mosswood",
+                icon: "M",
+                tagline: "Grow good things together",
+                members: sampleMembers.map((member) => ({ ...member })),
+                categories: [
+                    { name: "GARDEN GATE", channels: [
+                        { name: "welcome", description: "Welcome to Mosswood. Make yourself at home." },
+                        { name: "garden-guide", description: "Helpful tips for tending our shared garden." }
+                    ] },
+                    { name: "THE CLEARING", channels: [
+                        { name: "garden-chat", description: "Share ideas, questions, and everyday updates." },
+                        { name: "plant-photos", description: "Show off your leafy friends." },
+                        { name: "meetups", description: "Plan the next community get-together." }
+                    ] },
+                    { name: "VOICE CHANNELS", channels: [
+                        { name: "Birdsong", type: "voice", description: "Take a peaceful break with the community." }
+                    ] }
+                ]
+            },
+            studio: {
+                name: "Studio",
+                icon: "S",
+                tagline: "Make, share, and give feedback",
+                members: sampleMembers.map((member) => ({ ...member })),
+                categories: [
+                    { name: "STUDIO INFO", channels: [
+                        { name: "welcome", description: "Welcome to the studio workspace." },
+                        { name: "announcements", description: "News and updates for the studio." }
+                    ] },
+                    { name: "WORKSHOP", channels: [
+                        { name: "general", description: "Talk through ideas and works in progress." },
+                        { name: "feedback", description: "Share work and offer thoughtful feedback." },
+                        { name: "resources", description: "Useful references, tools, and inspiration." }
+                    ] },
+                    { name: "VOICE CHANNELS", channels: [
+                        { name: "Co-working", type: "voice", description: "Work alongside other makers." }
+                    ] }
+                ]
+            }
+        };
+
+        const rolesByServer = {
+            ember: [],
+            orbit: [],
+            moss: [],
+            studio: []
+        };
+        const channelPermissions = Object.create(null);
+        const messagesByChannel = Object.create(null);
+        const welcomingBots = {
+            ember: { enabled: true, channelName: "welcome", extraText: "We're glad you're here. Make yourself at home!" },
+            orbit: { enabled: true, channelName: "welcome", extraText: "We're glad you joined the crew!" },
+            moss: { enabled: true, channelName: "welcome", extraText: "Settle in and grow with us!" },
+            studio: { enabled: true, channelName: "welcome", extraText: "Introduce yourself and make yourself at home!" }
+        };
+        const noraSettings = {
+            ember: { enabled: true, words: [], action: "replace", replacement: "[removed]" },
+            orbit: { enabled: true, words: [], action: "replace", replacement: "[removed]" },
+            moss: { enabled: true, words: [], action: "replace", replacement: "[removed]" },
+            studio: { enabled: true, words: [], action: "replace", replacement: "[removed]" }
+        };
+        const serverBackgrounds = {
+            ember: "#f28c28",
+            orbit: "#f28c28",
+            moss: "#f28c28",
+            studio: "#f28c28"
+        };
+        let currentServerKey = null;
+        let activeChannel = null;
+        let nextRoleId = 1;
+        let nextJoinedMemberId = 1;
+        let permissionTarget = null;
+        let longPressTimer = null;
+        let suppressChannelClick = false;
+
+        messageInput.style.color = messageColorInput.value;
+        messageColorInput.addEventListener("input", () => {
+            messageInput.style.color = messageColorInput.value;
+        });
+
+        function permissionKey(target) {
+            return `${target.serverKey}:${target.channel.name}`;
+        }
+
+        function getInitials(name) {
+            return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
+        }
+
+        function applyProfileName(name) {
+            const displayName = name.trim().slice(0, 32);
+            if (!displayName) return;
+
+            document.querySelector(".profile-name").textContent = displayName;
+            document.getElementById("profile-card").setAttribute("aria-label", `Signed in as ${displayName}`);
+            document.querySelector(".avatar").textContent = getInitials(displayName);
+            document.querySelector(".welcome h2").textContent = `Good to see you, ${displayName} 👋`;
+        }
+
+        const routedUsername = new URLSearchParams(window.location.search).get("username");
+        if (routedUsername) applyProfileName(routedUsername);
+
+        function escapeRegExp(value) {
+            return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        function moderateMessage(serverKey, content) {
+            const settings = noraSettings[serverKey];
+            if (!settings.enabled || settings.words.length === 0) {
+                return { content, changed: false };
+            }
+
+            let filteredContent = content;
+            let changed = false;
+            settings.words.forEach((word) => {
+                const pattern = new RegExp(`\\b${escapeRegExp(word)}\\b`, "gi");
+                const replacement = settings.action === "remove" ? "" : settings.replacement;
+                const nextContent = filteredContent.replace(pattern, () => replacement);
+                if (nextContent !== filteredContent) changed = true;
+                filteredContent = nextContent;
+            });
+
+            if (settings.action === "remove") {
+                filteredContent = filteredContent
+                    .replace(/[ \t]{2,}/g, " ")
+                    .replace(/\s+([.,!?;:])/g, "$1")
+                    .trim();
+            }
+            return { content: filteredContent, changed };
+        }
+
+        function syncNoraReplacementField() {
+            const isReplaceMode = noraActionSelect.value === "replace";
+            noraReplacementInput.disabled = !isReplaceMode;
+            noraReplacementInput.required = isReplaceMode;
+        }
+
+        function getTextChannels(serverKey) {
+            const textChannels = [];
+            servers[serverKey].categories.forEach((category) => {
+                category.channels.forEach((channel) => {
+                    if (channel.type !== "voice") textChannels.push(channel);
+                });
+            });
+            return textChannels;
+        }
+
+        function findChannel(serverKey, channelName) {
+            return getTextChannels(serverKey).find((channel) => channel.name === channelName);
+        }
+
+        function postMessage(serverKey, channel, author, content, color = null) {
+            const key = permissionKey({ serverKey, channel });
+            if (!messagesByChannel[key]) messagesByChannel[key] = [];
+            messagesByChannel[key].push({
+                author,
+                avatar: author === "Welcoming_bot" ? "B" : getInitials(author),
+                content,
+                color,
+                sentAt: new Date().toISOString()
+            });
+
+            if (currentServerKey === serverKey && activeChannel && activeChannel.name === channel.name) {
+                renderChannelMessages();
+            }
+        }
+
+        function refreshPermissionControls() {
+            const hasRole = Boolean(permissionRoleSelect.value && permissionTarget);
+            const targetPermissions = hasRole
+                ? channelPermissions[permissionKey(permissionTarget)]?.[permissionRoleSelect.value]
+                : null;
+
+            permissionViewInput.checked = targetPermissions ? targetPermissions.canView : true;
+            permissionMessageInput.checked = targetPermissions ? targetPermissions.canMessage : true;
+            permissionViewInput.disabled = !hasRole;
+            permissionMessageInput.disabled = !hasRole || !permissionViewInput.checked;
+            document.getElementById("save-permissions").disabled = !hasRole;
+            permissionNote.textContent = hasRole
+                ? "These settings apply to members assigned this role."
+                : "Create a role before setting channel access.";
+        }
+
+        function openPermissionMenu(serverKey, channel, x, y) {
+            permissionTarget = { serverKey, channel };
+            const channelSymbol = channel.type === "voice" ? "◉" : "#";
+            document.getElementById("permission-channel-name").textContent = `${channelSymbol} ${channel.name}`;
+            permissionRoleSelect.replaceChildren();
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select a role";
+            permissionRoleSelect.appendChild(placeholder);
+
+            rolesByServer[serverKey].forEach((role) => {
+                const option = document.createElement("option");
+                option.value = role.id;
+                option.textContent = role.name;
+                permissionRoleSelect.appendChild(option);
+            });
+
+            permissionRoleSelect.disabled = rolesByServer[serverKey].length === 0;
+            permissionRoleSelect.value = rolesByServer[serverKey][0]?.id || "";
+            permissionsPopover.hidden = false;
+            const left = Math.max(10, Math.min(x, window.innerWidth - permissionsPopover.offsetWidth - 10));
+            const top = Math.max(10, Math.min(y, window.innerHeight - permissionsPopover.offsetHeight - 10));
+            permissionsPopover.style.left = `${left}px`;
+            permissionsPopover.style.top = `${top}px`;
+            refreshPermissionControls();
+            if (permissionRoleSelect.disabled) {
+                document.getElementById("close-permissions").focus();
+            } else {
+                permissionRoleSelect.focus();
+            }
+        }
+
+        function closePermissionMenu() {
+            permissionsPopover.hidden = true;
+            permissionTarget = null;
+        }
+
+        function renderChannelMessages() {
+            const key = permissionKey({ serverKey: currentServerKey, channel: activeChannel });
+            const messages = messagesByChannel[key] || [];
+            chatMessageList.replaceChildren();
+
+            if (messages.length === 0) {
+                const emptyMessage = document.createElement("p");
+                emptyMessage.className = "chat-empty";
+                emptyMessage.textContent = "This is the start of the conversation.";
+                chatMessageList.appendChild(emptyMessage);
+                return;
+            }
+
+            messages.forEach((message, index) => {
+                const previousMessage = index > 0 ? messages[index - 1] : null;
+                const interval = previousMessage
+                    ? Date.parse(message.sentAt) - Date.parse(previousMessage.sentAt)
+                    : Infinity;
+                const isContinuation = Boolean(
+                    previousMessage
+                    && previousMessage.author === message.author
+                    && interval >= 0
+                    && interval <= 20000
+                );
+                const messageElement = document.createElement("article");
+                messageElement.className = isContinuation ? "chat-message continuation" : "chat-message";
+
+                const avatar = document.createElement("div");
+                avatar.className = message.author === "Welcoming_bot"
+                    ? "chat-message-avatar bot-avatar"
+                    : "chat-message-avatar";
+                avatar.setAttribute("aria-hidden", "true");
+                avatar.textContent = message.avatar || getInitials(message.author);
+
+                const body = document.createElement("div");
+                body.className = "chat-message-body";
+                const meta = document.createElement("div");
+                meta.className = "chat-message-meta";
+                const author = document.createElement("span");
+                author.className = "chat-message-author";
+                author.textContent = message.author;
+                const time = document.createElement("time");
+                time.className = "chat-message-time";
+                time.dateTime = message.sentAt;
+                time.textContent = new Date(message.sentAt).toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit"
+                });
+                meta.append(author, time);
+
+                const content = document.createElement("p");
+                content.className = "chat-message-content";
+                content.textContent = message.content;
+                if (message.color) content.style.color = message.color;
+                body.append(meta, content);
+                messageElement.append(avatar, body);
+                chatMessageList.appendChild(messageElement);
+            });
+
+            chatMessageList.scrollTop = chatMessageList.scrollHeight;
+        }
+
+        function selectChannel(channel, channelButton) {
+            channelCategories.querySelectorAll(".channel-button").forEach((button) => {
+                const selected = button === channelButton;
+                button.classList.toggle("active", selected);
+                button.setAttribute("aria-pressed", String(selected));
+            });
+            const channelSymbol = channel.type === "voice" ? "◉" : "#";
+            document.getElementById("channel-symbol").textContent = channelSymbol;
+            document.getElementById("channel-title").textContent = `${channelSymbol} ${channel.name}`;
+            document.getElementById("channel-description").textContent = channel.description;
+            messageInput.placeholder = `Message ${channelSymbol} ${channel.name}`;
+            messageInput.value = "";
+            activeChannel = channel;
+            renderChannelMessages();
+            closePermissionMenu();
+        }
+
+        function renderServer(serverKey) {
+            const server = servers[serverKey];
+            currentServerKey = serverKey;
+            serverView.dataset.server = serverKey;
+            serverIcon.textContent = server.icon;
+            serverName.textContent = server.name;
+            serverTagline.textContent = server.tagline;
+            channelCategories.replaceChildren();
+
+            server.categories.forEach((category) => {
+                const categorySection = document.createElement("section");
+                categorySection.className = "channel-category";
+
+                const categoryHeading = document.createElement("h2");
+                categoryHeading.textContent = category.name;
+                categorySection.appendChild(categoryHeading);
+
+                category.channels.forEach((channel) => {
+                    const channelButton = document.createElement("button");
+                    channelButton.className = "channel-button";
+                    channelButton.type = "button";
+                    channelButton.setAttribute("aria-haspopup", "dialog");
+                    channelButton.setAttribute("aria-pressed", "false");
+
+                    const symbol = document.createElement("span");
+                    symbol.className = "channel-symbol";
+                    symbol.setAttribute("aria-hidden", "true");
+                    symbol.textContent = channel.type === "voice" ? "◉" : "#";
+
+                    const label = document.createElement("span");
+                    label.textContent = channel.name;
+                    channelButton.append(symbol, label);
+                    channelButton.addEventListener("click", () => {
+                        if (suppressChannelClick) {
+                            suppressChannelClick = false;
+                            return;
+                        }
+                        selectChannel(channel, channelButton);
+                    });
+                    channelButton.addEventListener("contextmenu", (event) => {
+                        event.preventDefault();
+                        openPermissionMenu(serverKey, channel, event.clientX, event.clientY);
+                    });
+                    channelButton.addEventListener("pointerdown", (event) => {
+                        if (event.pointerType !== "touch") return;
+                        window.clearTimeout(longPressTimer);
+                        longPressTimer = window.setTimeout(() => {
+                            suppressChannelClick = true;
+                            window.setTimeout(() => {
+                                suppressChannelClick = false;
+                            }, 1200);
+                            openPermissionMenu(serverKey, channel, event.clientX, event.clientY);
+                        }, 550);
+                    });
+                    ["pointerup", "pointercancel", "pointerleave"].forEach((eventName) => {
+                        channelButton.addEventListener(eventName, () => {
+                            window.clearTimeout(longPressTimer);
+                        });
+                    });
+                    categorySection.appendChild(channelButton);
+                });
+
+                channelCategories.appendChild(categorySection);
+            });
+
+            const initialChannel = channelCategories.querySelector(".channel-button");
+            if (initialChannel) initialChannel.click();
+        }
+
+        function renderRoles() {
+            const server = servers[currentServerKey];
+            const roles = rolesByServer[currentServerKey];
+            roleList.replaceChildren();
+
+            if (roles.length === 0) {
+                const emptyMessage = document.createElement("div");
+                emptyMessage.className = "role-empty";
+                emptyMessage.textContent = "No roles yet. Create a role, then assign members below.";
+                roleList.appendChild(emptyMessage);
+                return;
+            }
+
+            roles.forEach((role) => {
+                const card = document.createElement("section");
+                card.className = "role-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = role.name;
+                card.appendChild(heading);
+
+                const summary = document.createElement("p");
+                summary.className = "role-assignment-summary";
+                const updateSummary = () => {
+                    const assignedMembers = server.members
+                        .filter((member) => role.memberIds.includes(member.id))
+                        .map((member) => member.name);
+                    summary.textContent = assignedMembers.length
+                        ? `Members: ${assignedMembers.join(", ")}`
+                        : "No members assigned";
+                };
+                updateSummary();
+                card.appendChild(summary);
+
+                const memberList = document.createElement("div");
+                memberList.className = "member-list";
+                server.members.forEach((member) => {
+                    const option = document.createElement("label");
+                    option.className = "member-option";
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.checked = role.memberIds.includes(member.id);
+                    checkbox.addEventListener("change", () => {
+                        if (checkbox.checked && !role.memberIds.includes(member.id)) {
+                            role.memberIds.push(member.id);
+                        } else {
+                            role.memberIds = role.memberIds.filter((memberId) => memberId !== member.id);
+                        }
+                        updateSummary();
+                    });
+                    option.append(checkbox, document.createTextNode(member.name));
+                    memberList.appendChild(option);
+                });
+                card.appendChild(memberList);
+                roleList.appendChild(card);
+            });
+        }
+
+        serverButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                serverButtons.forEach((serverButton) => {
+                    const selected = serverButton === button;
+                    serverButton.classList.toggle("active", selected);
+                    serverButton.setAttribute("aria-pressed", String(selected));
+                });
+                homeButton.setAttribute("aria-pressed", "false");
+                homeView.hidden = true;
+                serverView.hidden = false;
+                appShell.classList.remove("home-theme");
+                appShell.classList.add("server-theme");
+                appShell.style.setProperty("--active-server-background", serverBackgrounds[button.dataset.server]);
+                renderServer(button.dataset.server);
+                document.title = `${servers[button.dataset.server].name} | Guildline`;
+            });
+        });
+
+        homeButton.addEventListener("click", () => {
+            homeButton.setAttribute("aria-pressed", "true");
+            serverButtons.forEach((button) => {
+                button.classList.remove("active");
+                button.setAttribute("aria-pressed", "false");
+            });
+            homeView.hidden = false;
+            serverView.hidden = true;
+            appShell.classList.remove("server-theme");
+            appShell.classList.add("home-theme");
+            closePermissionMenu();
+            document.title = "Home | Guildline";
+        });
+
+        document.getElementById("sign-out").addEventListener("click", () => {
+            window.location.href = "LoginscreenHtml.html";
+        });
+
+        document.getElementById("manage-roles").addEventListener("click", () => {
+            closePermissionMenu();
+            document.getElementById("roles-server-name").textContent = `${servers[currentServerKey].name} · assign roles to members`;
+            renderRoles();
+            rolesDialog.showModal();
+        });
+
+        document.getElementById("manage-server-appearance").addEventListener("click", () => {
+            document.getElementById("appearance-server-name").textContent = `Choose a background color for ${servers[currentServerKey].name}.`;
+            appearanceColorInput.value = serverBackgrounds[currentServerKey];
+            appearanceStatus.textContent = "";
+            appearanceDialog.showModal();
+        });
+
+        appearanceForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const color = appearanceColorInput.value;
+            serverBackgrounds[currentServerKey] = color;
+            appShell.style.setProperty("--active-server-background", color);
+            appearanceStatus.textContent = "Server background updated.";
+        });
+
+        document.getElementById("close-appearance").addEventListener("click", () => {
+            appearanceDialog.close();
+        });
+
+        document.getElementById("close-appearance-icon").addEventListener("click", () => {
+            appearanceDialog.close();
+        });
+
+        document.getElementById("manage-bots").addEventListener("click", () => {
+            closePermissionMenu();
+            const server = servers[currentServerKey];
+            const bot = welcomingBots[currentServerKey];
+            document.getElementById("bots-server-name").textContent = `Configure bots for ${server.name}.`;
+            welcomeChannelSelect.replaceChildren();
+            getTextChannels(currentServerKey).forEach((channel) => {
+                const option = document.createElement("option");
+                option.value = channel.name;
+                option.textContent = `# ${channel.name}`;
+                welcomeChannelSelect.appendChild(option);
+            });
+            welcomeChannelSelect.value = findChannel(currentServerKey, bot.channelName)?.name
+                || welcomeChannelSelect.options[0]?.value
+                || "";
+            welcomeBotEnabledInput.checked = bot.enabled;
+            welcomeExtraTextInput.value = bot.extraText;
+            newMemberNameInput.value = "";
+            botStatus.textContent = "";
+            const nora = noraSettings[currentServerKey];
+            noraEnabledInput.checked = nora.enabled;
+            noraWordsInput.value = nora.words.join("\n");
+            noraActionSelect.value = nora.action;
+            noraReplacementInput.value = nora.replacement;
+            noraReplacementInput.setCustomValidity("");
+            noraStatus.textContent = "";
+            syncNoraReplacementField();
+            botsDialog.showModal();
+        });
+
+        welcomeBotSettingsForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const bot = welcomingBots[currentServerKey];
+            bot.enabled = welcomeBotEnabledInput.checked;
+            bot.channelName = welcomeChannelSelect.value;
+            bot.extraText = welcomeExtraTextInput.value.trim();
+            botStatus.textContent = "Welcoming_bot settings saved.";
+        });
+
+        noraActionSelect.addEventListener("change", syncNoraReplacementField);
+        noraReplacementInput.addEventListener("input", () => {
+            noraReplacementInput.setCustomValidity("");
+        });
+
+        noraSettingsForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const replacement = noraReplacementInput.value.trim();
+            if (noraActionSelect.value === "replace" && !replacement) {
+                noraReplacementInput.setCustomValidity("Enter replacement text.");
+                noraReplacementInput.reportValidity();
+                return;
+            }
+
+            const words = [];
+            noraWordsInput.value.split(/[\n,]+/).forEach((value) => {
+                const word = value.trim();
+                if (word && !words.some((existing) => existing.toLowerCase() === word.toLowerCase())) {
+                    words.push(word);
+                }
+            });
+
+            const settings = noraSettings[currentServerKey];
+            settings.enabled = noraEnabledInput.checked;
+            settings.words = words;
+            settings.action = noraActionSelect.value;
+            settings.replacement = replacement;
+            noraStatus.textContent = !settings.enabled
+                ? "nora.bot is disabled."
+                : words.length
+                    ? `nora.bot will moderate ${words.length} blocked ${words.length === 1 ? "word" : "words"}.`
+                    : "nora.bot is enabled. Add blocked words to start filtering.";
+        });
+
+        document.getElementById("join-simulator-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const memberName = newMemberNameInput.value.trim();
+            if (!memberName) {
+                botStatus.textContent = "Enter a new member name to simulate a join.";
+                return;
+            }
+
+            const bot = welcomingBots[currentServerKey];
+            if (!bot.enabled) {
+                botStatus.textContent = "Welcoming_bot is disabled. Enable it and save settings first.";
+                return;
+            }
+
+            const server = servers[currentServerKey];
+            const targetChannel = findChannel(currentServerKey, bot.channelName);
+            if (!targetChannel) {
+                botStatus.textContent = "Choose a valid text channel for welcome messages.";
+                return;
+            }
+
+            const existingMember = server.members.some((member) => member.name.toLowerCase() === memberName.toLowerCase());
+            if (!existingMember) {
+                server.members.push({ id: `joined-member-${nextJoinedMemberId++}`, name: memberName });
+            }
+
+            const extraText = bot.extraText.trim();
+            const welcomeMessage = `Welcome to ${server.name}, ${memberName}!${extraText ? ` ${extraText}` : ""}`;
+            postMessage(currentServerKey, targetChannel, "Welcoming_bot", welcomeMessage);
+            botStatus.textContent = `Welcoming_bot welcomed ${memberName} in #${targetChannel.name}.`;
+            newMemberNameInput.value = "";
+        });
+
+        document.getElementById("close-bots").addEventListener("click", () => {
+            botsDialog.close();
+        });
+
+        document.getElementById("close-bots-icon").addEventListener("click", () => {
+            botsDialog.close();
+        });
+
+        document.getElementById("close-roles").addEventListener("click", () => {
+            rolesDialog.close();
+        });
+
+        document.getElementById("close-roles-icon").addEventListener("click", () => {
+            rolesDialog.close();
+        });
+
+        roleNameInput.addEventListener("input", () => {
+            roleNameInput.setCustomValidity("");
+        });
+
+        roleCreateForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const roleName = roleNameInput.value.trim();
+            if (!roleName) {
+                roleNameInput.setCustomValidity("Enter a role name.");
+                roleNameInput.reportValidity();
+                return;
+            }
+
+            const roles = rolesByServer[currentServerKey];
+            if (roles.some((role) => role.name.toLowerCase() === roleName.toLowerCase())) {
+                roleNameInput.setCustomValidity("A role with this name already exists.");
+                roleNameInput.reportValidity();
+                return;
+            }
+
+            roleNameInput.setCustomValidity("");
+            roles.push({ id: `role-${nextRoleId++}`, name: roleName, memberIds: [] });
+            roleNameInput.value = "";
+            renderRoles();
+            roleNameInput.focus();
+        });
+
+        permissionRoleSelect.addEventListener("change", refreshPermissionControls);
+        permissionViewInput.addEventListener("change", () => {
+            if (!permissionViewInput.checked) permissionMessageInput.checked = false;
+            permissionMessageInput.disabled = !permissionViewInput.checked || !permissionRoleSelect.value;
+        });
+
+        document.getElementById("save-permissions").addEventListener("click", () => {
+            if (!permissionTarget || !permissionRoleSelect.value) return;
+            const key = permissionKey(permissionTarget);
+            if (!channelPermissions[key]) channelPermissions[key] = Object.create(null);
+            channelPermissions[key][permissionRoleSelect.value] = {
+                canView: permissionViewInput.checked,
+                canMessage: permissionViewInput.checked && permissionMessageInput.checked
+            };
+            const role = rolesByServer[permissionTarget.serverKey]
+                .find((item) => item.id === permissionRoleSelect.value);
+            permissionNote.textContent = `Permissions saved for ${role.name}.`;
+        });
+
+        document.getElementById("close-permissions").addEventListener("click", closePermissionMenu);
+        document.addEventListener("pointerdown", (event) => {
+            if (!permissionsPopover.hidden && !permissionsPopover.contains(event.target)) {
+                closePermissionMenu();
+            }
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !permissionsPopover.hidden) closePermissionMenu();
+        });
+
+        searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            messageCards.forEach((card) => {
+                const matches = card.textContent.toLowerCase().includes(query);
+                card.hidden = !matches;
+                if (matches) visibleCount += 1;
+            });
+
+            emptyState.hidden = visibleCount > 0;
+        });
+
+        messageComposer.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const content = messageInput.value.trim();
+            if (!content) {
+                messageInput.value = "";
+                return;
+            }
+            if (!currentServerKey || !activeChannel) return;
+
+            const moderation = moderateMessage(currentServerKey, content);
+            if (!moderation.content) {
+                messageStatus.textContent = moderation.changed
+                    ? "nora.bot removed all blocked words; the message was not sent."
+                    : "Enter a message before sending.";
+                messageInput.value = "";
+                return;
+            }
+
+            postMessage(
+                currentServerKey,
+                activeChannel,
+                document.querySelector(".profile-name").textContent,
+                moderation.content,
+                messageColorInput.value
+            );
+            messageStatus.textContent = moderation.changed
+                ? `nora.bot ${noraSettings[currentServerKey].action === "remove" ? "removed" : "replaced"} blocked words.`
+                : "";
+            messageInput.value = "";
+            messageInput.focus();
+        });
+
+        messageInput.addEventListener("input", () => {
+            messageStatus.textContent = "";
+        });
+
+        document.getElementById("edit-profile").addEventListener("click", () => {
+            const profileName = document.querySelector(".profile-name").textContent;
+            displayNameInput.value = profileName;
+            bioInput.value = document.getElementById("profile-bio").textContent;
+            profileDialog.showModal();
+            displayNameInput.focus();
+        });
+
+        document.getElementById("cancel-profile").addEventListener("click", () => {
+            profileDialog.close();
+        });
+
+        displayNameInput.addEventListener("input", () => {
+            displayNameInput.setCustomValidity("");
+        });
+
+        profileForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const displayName = displayNameInput.value.trim();
+            if (!displayName) {
+                displayNameInput.setCustomValidity("Enter a display name.");
+                displayNameInput.reportValidity();
+                return;
+            }
+
+            applyProfileName(displayName);
+            document.getElementById("profile-bio").textContent = bioInput.value.trim() || "No bio yet.";
+            profileDialog.close();
+        });
+    </script>
+</body>
+</html>
